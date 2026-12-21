@@ -6,7 +6,7 @@ import streamlit as st
 
 import api_client as api
 
-st.set_page_config(page_title="Aluminium Order Desk", page_icon="🏭", layout="wide")
+st.set_page_config(page_title="Aluminium Order Desk v2", page_icon="🏭", layout="wide")
 
 # Example prompts taken from the notebook's use cases
 EXAMPLES = {

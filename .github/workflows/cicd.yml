@@ -12,67 +12,67 @@ on:
   workflow_dispatch:         # allows manually triggering the workflow from the GitHub UI
 
 jobs:
-  # test:                              # job name -> 'test'
-  #   runs-on: ubuntu-24.04
-  #   strategy:
-  #     fail-fast: false
-  #   steps:
-  #   - uses: actions/checkout@v3
-  #   - name: Set up Python 3.10
-  #     uses: actions/setup-python@v3
-  #     with:
-  #       python-version: '3.10'
-  #   - name: Install dependencies
-  #     run: pip install -r requirements.txt
-  #   - name: Test with pytest
-  #     env:
-  #       # test_supervisor_agent.py and test_chat_api.py call the real LLM, so
-  #       # this needs a GROQ_API_KEY repository secret (Settings > Secrets and
-  #       # variables > Actions). Using OpenAI instead? Set LLM_PROVIDER: openai
-  #       # and OPENAI_API_KEY here instead.
-  #       LLM_PROVIDER: groq
-  #       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-  #     run: pytest -v
+  test:                              # job name -> 'test'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+    steps:
+    - uses: actions/checkout@v3
+    - name: Set up Python 3.10
+      uses: actions/setup-python@v3
+      with:
+        python-version: '3.10'
+    - name: Install dependencies
+      run: pip install -r requirements.txt
+    - name: Test with pytest
+      env:
+        # test_supervisor_agent.py and test_chat_api.py call the real LLM, so
+        # this needs a GROQ_API_KEY repository secret (Settings > Secrets and
+        # variables > Actions). Using OpenAI instead? Set LLM_PROVIDER: openai
+        # and OPENAI_API_KEY here instead.
+        LLM_PROVIDER: groq
+        GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      run: pytest -v
 
-  # build-and-push-image:
-  #   needs: test                      # run only after the 'test' job passes
-  #   if: github.event_name != 'pull_request'   # never push images from a pull request
-  #   runs-on: ubuntu-24.04
-  #   steps:
-  #   - name: Repo Checkout
-  #     uses: actions/checkout@v3
+  build-and-push-image:
+    needs: test                      # run only after the 'test' job passes
+    if: github.event_name != 'pull_request'   # never push images from a pull request
+    runs-on: ubuntu-24.04
+    steps:
+    - name: Repo Checkout
+      uses: actions/checkout@v3
 
-  #   - name: Login to Docker hub
-  #     env:
-  #       DOCKER_USER: ${{ secrets.DOCKER_USER_NAME }}
-  #       DOCKER_PASSWORD: ${{ secrets.DOCKER_PASS_TOKEN }}
-  #     run: docker login -u $DOCKER_USER -p $DOCKER_PASSWORD
+    - name: Login to Docker hub
+      env:
+        DOCKER_USER: ${{ secrets.DOCKER_USER_NAME }}
+        DOCKER_PASSWORD: ${{ secrets.DOCKER_PASS_TOKEN }}
+      run: docker login -u $DOCKER_USER -p $DOCKER_PASSWORD
 
-  #   - name: Build the Docker image for the FastAPI backend
-  #     env:
-  #       DOCKER_USER: ${{ secrets.DOCKER_USER_NAME }}
-  #     run: docker build . -f Dockerfile.backend -t $DOCKER_USER/aluminium-backend-img:latest
+    - name: Build the Docker image for the FastAPI backend
+      env:
+        DOCKER_USER: ${{ secrets.DOCKER_USER_NAME }}
+      run: docker build . -f Dockerfile.backend -t $DOCKER_USER/aluminium-backend-img:latest
 
-  #   - name: Push the backend Docker image
-  #     env:
-  #       DOCKER_USER: ${{ secrets.DOCKER_USER_NAME }}
-  #     run: docker push $DOCKER_USER/aluminium-backend-img:latest
+    - name: Push the backend Docker image
+      env:
+        DOCKER_USER: ${{ secrets.DOCKER_USER_NAME }}
+      run: docker push $DOCKER_USER/aluminium-backend-img:latest
 
-  #   - name: Build the Docker image for the Streamlit frontend
-  #     env:
-  #       DOCKER_USER: ${{ secrets.DOCKER_USER_NAME }}
-  #     run: docker build . -f Dockerfile.frontend -t $DOCKER_USER/aluminium-frontend-img:latest
+    - name: Build the Docker image for the Streamlit frontend
+      env:
+        DOCKER_USER: ${{ secrets.DOCKER_USER_NAME }}
+      run: docker build . -f Dockerfile.frontend -t $DOCKER_USER/aluminium-frontend-img:latest
 
-  #   - name: Push the frontend Docker image
-  #     env:
-  #       DOCKER_USER: ${{ secrets.DOCKER_USER_NAME }}
-  #     run: docker push $DOCKER_USER/aluminium-frontend-img:latest
+    - name: Push the frontend Docker image
+      env:
+        DOCKER_USER: ${{ secrets.DOCKER_USER_NAME }}
+      run: docker push $DOCKER_USER/aluminium-frontend-img:latest
 
-  #   - name: Logout to Docker hub
-  #     run: docker logout
+    - name: Logout to Docker hub
+      run: docker logout
 
   deploy:
-#    needs: [build-and-push-image]
+    needs: [test, build-and-push-image]
     if: github.event_name != 'pull_request'
     runs-on: self-hosted
 
