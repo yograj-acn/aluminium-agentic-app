@@ -1,0 +1,13 @@
+[theme]
+base = "light"
+primaryColor = "#1F5F8B"            # anodised steel blue
+backgroundColor = "#F7F9FA"
+secondaryBackgroundColor = "#E6EBEF" # brushed aluminium grey
+textColor = "#1C2530"
+
+[server]
+headless = true
+port = 8501
+
+[browser]
+gatherUsageStats = false
