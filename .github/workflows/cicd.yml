@@ -34,50 +34,51 @@ jobs:
   #       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
   #     run: pytest -v
 
-  build-and-push-image:
-#    needs: test                      # run only after the 'test' job passes
-    if: github.event_name != 'pull_request'   # never push images from a pull request
-    runs-on: ubuntu-24.04
-    steps:
-    - name: Repo Checkout
-      uses: actions/checkout@v3
+  # build-and-push-image:
+  #   needs: test                      # run only after the 'test' job passes
+  #   if: github.event_name != 'pull_request'   # never push images from a pull request
+  #   runs-on: ubuntu-24.04
+  #   steps:
+  #   - name: Repo Checkout
+  #     uses: actions/checkout@v3
 
-    - name: Login to Docker hub
-      env:
-        DOCKER_USER: ${{ secrets.DOCKER_USER_NAME }}
-        DOCKER_PASSWORD: ${{ secrets.DOCKER_PASS_TOKEN }}
-      run: docker login -u $DOCKER_USER -p $DOCKER_PASSWORD
+  #   - name: Login to Docker hub
+  #     env:
+  #       DOCKER_USER: ${{ secrets.DOCKER_USER_NAME }}
+  #       DOCKER_PASSWORD: ${{ secrets.DOCKER_PASS_TOKEN }}
+  #     run: docker login -u $DOCKER_USER -p $DOCKER_PASSWORD
 
-    - name: Build the Docker image for the FastAPI backend
-      env:
-        DOCKER_USER: ${{ secrets.DOCKER_USER_NAME }}
-      run: docker build . -f Dockerfile.backend -t $DOCKER_USER/aluminium-backend-img:latest
+  #   - name: Build the Docker image for the FastAPI backend
+  #     env:
+  #       DOCKER_USER: ${{ secrets.DOCKER_USER_NAME }}
+  #     run: docker build . -f Dockerfile.backend -t $DOCKER_USER/aluminium-backend-img:latest
 
-    - name: Push the backend Docker image
-      env:
-        DOCKER_USER: ${{ secrets.DOCKER_USER_NAME }}
-      run: docker push $DOCKER_USER/aluminium-backend-img:latest
+  #   - name: Push the backend Docker image
+  #     env:
+  #       DOCKER_USER: ${{ secrets.DOCKER_USER_NAME }}
+  #     run: docker push $DOCKER_USER/aluminium-backend-img:latest
 
-    - name: Build the Docker image for the Streamlit frontend
-      env:
-        DOCKER_USER: ${{ secrets.DOCKER_USER_NAME }}
-      run: docker build . -f Dockerfile.frontend -t $DOCKER_USER/aluminium-frontend-img:latest
+  #   - name: Build the Docker image for the Streamlit frontend
+  #     env:
+  #       DOCKER_USER: ${{ secrets.DOCKER_USER_NAME }}
+  #     run: docker build . -f Dockerfile.frontend -t $DOCKER_USER/aluminium-frontend-img:latest
 
-    - name: Push the frontend Docker image
-      env:
-        DOCKER_USER: ${{ secrets.DOCKER_USER_NAME }}
-      run: docker push $DOCKER_USER/aluminium-frontend-img:latest
+  #   - name: Push the frontend Docker image
+  #     env:
+  #       DOCKER_USER: ${{ secrets.DOCKER_USER_NAME }}
+  #     run: docker push $DOCKER_USER/aluminium-frontend-img:latest
 
-    - name: Logout to Docker hub
-      run: docker logout
+  #   - name: Logout to Docker hub
+  #     run: docker logout
 
   deploy:
-    needs: [build-and-push-image]
+#    needs: [build-and-push-image]
     if: github.event_name != 'pull_request'
     runs-on: self-hosted
 
     env:
       DOCKER_USER: ${{ secrets.DOCKER_USER_NAME }}    # dockerhub user name
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}          # API key for the LLM provider
       IMG_TAG: latest                                 # image tag
       BACKEND_IMG: aluminium-backend-img
       FRONTEND_IMG: aluminium-frontend-img
