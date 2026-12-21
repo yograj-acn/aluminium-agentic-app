@@ -86,6 +86,12 @@ jobs:
       FRONTEND_CONT: aluminium-frontend-container
 
     steps:
+      - name: Delete old backend image
+        run: sudo docker rmi -f $DOCKER_USER/$BACKEND_IMG:$IMG_TAG || true
+      
+      - name: Delete old frontend image
+        run: sudo docker rmi -f $DOCKER_USER/$FRONTEND_IMG:$IMG_TAG || true
+        
       - name: Pull backend Docker image
         run: sudo docker pull $DOCKER_USER/$BACKEND_IMG:$IMG_TAG
 
