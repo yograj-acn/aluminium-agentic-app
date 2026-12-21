@@ -35,7 +35,7 @@ jobs:
   #     run: pytest -v
 
   build-and-push-image:
-    needs: test                      # run only after the 'test' job passes
+#    needs: test                      # run only after the 'test' job passes
     if: github.event_name != 'pull_request'   # never push images from a pull request
     runs-on: ubuntu-24.04
     steps:
